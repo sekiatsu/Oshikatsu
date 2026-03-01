@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>推し活</title>
+
+  <style>
+      body {
+        margin: 0;
+        background: #fff5f7;
+        font-family: system-ui, sans-serif;
+      }
+
+      /* ============================
+        ヘッダー（共通）
+      ============================ */
+      .header {
+        width: 100%;
+        padding: 14px 12px;     /* ← 少し狭くする */
+        background: linear-gradient(90deg, #ff7b9c, #ff4f6e);
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 700;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .header-title {
+        font-size: 20px;
+      }
+
+      .nav {
+        display: flex;
+        gap: 16px;
+        font-size: 15px;
+        cursor: pointer;
+      }
+
+      /* 共通コンテナ */
+      .container {
+        padding: 20px;
+        max-width: 900px;
+        margin: auto;
+      }
+
+      /* ============================
+        ホーム（カレンダー）
+      ============================ */
+      .calendar-title {
+        font-size: 22px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 10px;
+        color: #d6335b;
+      }
+
+      .calendar-nav {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #ff4f6e;
+      }
+
+      .calendar-nav div {
+        cursor: pointer;
+      }
+
+      .calendar-header {
+        text-align: center;
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #333;
+      }
+
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        border: 2px solid #ffb6c6;
+      }
+
+      .calendar-grid div {
+        border: 1px solid #ffb6c6;
+        background: #fff;
+        font-size: 22px;
+        font-weight: 600;
+        height: 150px;
+        position: relative;
+        padding: 6px;
+        box-sizing: border-box;
+        overflow: hidden;
+        display: block;
+      }
+
+      .weekday {
+        background: #ffe3ea;
+        font-weight: 700;
+        height: 60px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .empty-cell {
+        border: none !important;
+        background: transparent !important;
+        height: 150px;
+      }
+
+      /* 予定（Googleカレンダー風） */
+      .calendar-event {
+        position: absolute !important;
+        background: #4a90e2 !important;
+        color: white !important;
+        left: 4px !important;
+        right: 4px !important;
+        height: 24px !important;
+        padding: 2px 6px !important;
+        border-radius: 4px !important;
+        font-size: 13px !important;
+        line-height: 20px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        z-index: 5 !important;
+      }
+
+      /* ============================
+        グッズ一覧
+      ============================ */
+      .dropdown-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        gap: 12px;
+      }
+
+      select {
+        flex: 1;
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid #ffb6c6;
+        background: #ffe3ea;
+        color: #d6335b;
+        font-size: 18px;
+        font-weight: 700;
+        box-shadow: 0 2px 4px rgba(255, 100, 130, 0.2);
+        cursor: pointer;
+      }
+
+      .edit-row {
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .edit-btn,
+      .mode-btn {
+        flex: 1;
+        padding: 16px 0;
+        background: #ffb6c6;
+        color: white;
+        font-size: 18px;
+        font-weight: 700;
+        border-radius: 12px;
+        text-align: center;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(255, 100, 130, 0.3);
+      }
+
+      .card-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      .card {
+        width: 100%;
+        aspect-ratio: 1 / 1.4;
+        background: #fff;
+        border-radius: 10px;
+        border: 1px solid #ffd1dc;
+        box-shadow: 0 2px 4px rgba(255, 100, 130, 0.15);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .card img {
+        width: 100%;
+        height: 85%;
+        object-fit: cover;
+      }
+
+      .count-label {
+        height: 15%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: 700;
+        color: #d6335b;
+        background: #ffe3ea;
+        border-top: 1px solid #ffb6c6;
+        font-size: 13px;
+      }
+
+      .card.selected {
+        border: 3px solid #ff4f6e;
+      }
+
+      .add-card {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 40px;
+        color: #ff7b9c;
+        border: 2px dashed #ff7b9c;
+        cursor: pointer;
+      }
+
+      /* グッズ追加ポップアップ */
+      .date-popup-bg,
+      .schedule-popup-bg,
+      .schedule-list-bg {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.4);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;   /* ← ここを強化 */
+      }
+
+
+      .popup {
+        background: white;
+        width: 90%;
+        max-width: 350px;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      }
+
+      .popup-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        color: #d6335b;
+      }
+
+      .popup-row {
+        margin-bottom: 12px;
+      }
+
+      .popup input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ffb6c6;
+        font-size: 16px;
+      }
+
+      .popup-btns {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 16px;
+      }
+
+      .popup-btn {
+        flex: 1;
+        margin: 0 5px;
+        padding: 12px 0;
+        background: #ff7b9c;
+        color: white;
+        text-align: center;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .popup-btn.cancel {
+        background: #aaa;
+      }
+
+      /* ============================
+        交換ページ
+      ============================ */
+      .trade-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #d6335b;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      .trade-add-btn {
+        width: 100%;
+        padding: 14px 0;
+        background: #ff7b9c;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-bottom: 20px;
+      }
+
+      .trade-box {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      }
+
+      .trade-box h3 {
+        margin-top: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #333;
+      }
+
+      /* ポップアップ背景 */
+      .trade-popup-bg {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.4);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 50;
+      }
+
+      /* ポップアップ本体 */
+      .trade-popup {
+        background: white;
+        width: 85%;
+        max-width: 350px;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      }
+
+      .popup-title {
+        text-align: center;
+        font-size: 20px;
+        font-weight: 700;
+        color: #d6335b;
+        margin-bottom: 20px;
+      }
+
+      /* 譲・求の横並び（大きくした版） */
+      .trade-select-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .trade-box-large {
+        width: 150px;
+        height: 150px;
+        background: #ffe3ea;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 28px;
+        font-weight: 700;
+        color: #d6335b;
+        overflow: hidden;
+      }
+
+      .trade-box-large img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .trade-arrow {
+        font-size: 60px;
+        font-weight: 700;
+        color: #d6335b;
+      }
+
+      /* 入力欄 */
+      .popup-field {
+        margin-bottom: 15px;
+      }
+
+      .popup-field label {
+        font-size: 14px;
+        font-weight: 700;
+        color: #333;
+      }
+
+      .popup-field input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ffb6c6;
+        border-radius: 8px;
+        margin-top: 5px;
+        font-size: 15px;
+      }
+
+      /* ボタン */
+      .popup-btn-row {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+      }
+
+      .popup-btn {
+        width: 48%;
+        padding: 12px 0;
+        border-radius: 10px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+      }
+
+      .popup-btn.submit {
+        background: #ff7b9c;
+        color: white;
+      }
+
+      .popup-btn.close {
+        background: #aaa;
+      }
+
+      /* 登録済み交換カード */
+      .trade-item {
+        background: #ffe3ea;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        font-size: 15px;
+        color: #333;
+        line-height: 1.4;
+      }
+
+      /* カレンダーのポップアップ専用デザイン（上書き） */
+      .date-popup,
+      .schedule-popup,
+      .schedule-list {
+        background: white !important;
+        width: 85% !important;
+        max-width: 320px !important;
+        padding: 20px !important;
+        border-radius: 12px !important;
+        text-align: center !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2) !important;
+      }
+
+      .date-popup-btn {
+        width: 100% !important;
+        padding: 12px 0 !important;
+        margin-bottom: 10px !important;
+        background: #ff7b9c !important;
+        color: white !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        cursor: pointer !important;
+      }
+
+      .date-popup-btn.cancel {
+        background: #aaa !important;
+      }
+
+      /* グッズ一覧ポップアップ */
+      .popup-bg {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.4);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 3000;
+      }
+
+      /* 交換ページポップアップ */
+      .trade-popup-bg {
+        z-index: 5000 !important;
+      }
+
+      .popup {
+        width: 90%;
+        max-width: 350px;
+        padding: 20px;
+        box-sizing: border-box; /* ← 追加：はみ出し防止 */
+      }
+
+      .popup input,
+      .popup select {
+        width: 100%;
+        box-sizing: border-box; /* ← 追加：内側で完結 */
+      }
+
+      .trade-popup {
+        width: 90%;              /* ← 85% → 90% にして中央安定 */
+        max-width: 350px;
+        padding: 20px;
+        box-sizing: border-box;  /* ← 追加：はみ出し防止 */
+      }
+
+      .trade-popup input {
+        width: 100%;
+        box-sizing: border-box;  /* ← 追加 */
+      }
+
+      #selectGoodsList img {
+        width: 100%;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- ====== パート①：共通ヘッダー ====== -->
+  <div class="header">
+    <div class="header-title">推し活</div>
+    <div class="nav">
+      <div onclick="showPage('homePage')">ホーム</div>
+      <div onclick="showPage('goodsPage')">グッズ一覧</div>
+      <div onclick="showPage('tradePage')">交換</div>
+    </div>
+  </div>
+
+  <!-- ====== パート②：ホーム（カレンダー） ====== -->
+  <div class="container" id="homePage" style="display:block;">
+    <div class="calendar-title">カレンダー</div>
+
+    <div class="calendar-nav">
+      <div onclick="prevMonth()">&lt; 前の月</div>
+      <div onclick="nextMonth()">次の月 &gt;</div>
+    </div>
+
+    <div class="calendar-header" id="calendarHeader"></div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </div>
+
+  <!-- 日付メニュー -->
+  <div class="date-popup-bg" id="dateMenu">
+    <div class="date-popup">
+      <div class="date-popup-title" id="dateMenuDate"></div>
+
+      <div class="date-popup-btn" onclick="openAddSchedule()">追加</div>
+      <div class="date-popup-btn" onclick="openScheduleList()">確認</div>
+      <div class="date-popup-btn cancel" onclick="closeAllPopups()">キャンセル</div>
+    </div>
+  </div>
+
+  <!-- 予定追加 -->
+  <div class="schedule-popup-bg" id="addSchedulePopup">
+    <div class="schedule-popup">
+      <div class="date-popup-title">予定を追加</div>
+
+      <input id="scheduleTitle" placeholder="タイトル">
+      <textarea id="scheduleMemo" placeholder="メモ（任意）"></textarea>
+
+      <div class="popup-btns">
+        <div class="date-popup-btn cancel" onclick="closeAllPopups()">閉じる</div>
+        <div class="date-popup-btn" onclick="saveSchedule()">登録</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 予定確認 -->
+  <div class="schedule-list-bg" id="scheduleListPopup">
+    <div class="schedule-list">
+      <div class="date-popup-title" id="scheduleListDate"></div>
+
+      <div id="scheduleListBox"></div>
+
+      <div class="date-popup-btn cancel" onclick="closeAllPopups()">閉じる</div>
+    </div>
+  </div>
+
+  <!-- ====== パート③：グッズ一覧 ====== -->
+  <div class="container" id="goodsPage" style="display:none;">
+
+    <div class="dropdown-row">
+      <select id="filterType">
+        <option>全</option>
+        <option>譲</option>
+        <option>求</option>
+      </select>
+
+      <select id="filterCategory">
+        <option>全</option>
+        <option>トレカ</option>
+        <option>すきくじ</option>
+        <option>その他</option>
+      </select>
+    </div>
+
+    <div class="edit-row" id="edit-normal">
+      <div class="edit-btn" onclick="enterEditMode()">編集</div>
+    </div>
+
+    <div class="edit-row" id="edit-mode" style="display:none;">
+      <div class="mode-btn" onclick="createMergedImage()">作成</div>
+      <div class="mode-btn" onclick="deleteSelected()">削除</div>
+      <div class="mode-btn" onclick="exitEditMode()">戻る</div>
+    </div>
+
+    <div class="card-list" id="cardList">
+      <div class="card add-card" onclick="openPopup()">＋</div>
+    </div>
+  </div>
+
+  <!-- グッズ追加ポップアップ -->
+  <div class="popup-bg" id="popupBg">
+    <div class="popup">
+      <div class="popup-title">情報を入力</div>
+
+      <div class="popup-row">
+        <select id="typeSelect">
+          <option>譲</option>
+          <option>求</option>
+        </select>
+      </div>
+
+      <div class="popup-row">
+        <select id="categorySelect">
+          <option>トレカ</option>
+          <option>すきくじ</option>
+          <option>その他</option>
+        </select>
+      </div>
+
+      <div class="popup-row">
+        <input type="file" id="fileInput" accept="image/*">
+      </div>
+
+      <div class="popup-row">
+        <input type="number" id="countInput" placeholder="枚数を入力">
+      </div>
+
+      <div class="popup-btns">
+        <div class="popup-btn cancel" onclick="closePopup()">閉じる</div>
+        <div class="popup-btn" onclick="registerCard()">登録</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== パート④：交換ページ ====== -->
+  <div class="container" id="tradePage" style="display:none;">
+    <h2 class="trade-title">交換</h2>
+
+    <button class="trade-add-btn" onclick="openTradePopup()">追加</button>
+
+    <div class="trade-box">
+      <h3>登録済みの交換</h3>
+      <div id="tradeList"></div>
+    </div>
+  </div>
+
+  <!-- 交換追加ポップアップ -->
+  <div class="trade-popup-bg" id="tradePopup">
+    <div class="trade-popup">
+
+      <h2 class="popup-title">交換登録</h2>
+
+      <div class="trade-select-row">
+        <div class="trade-box-large" id="giveBox">譲</div>
+        <div class="trade-arrow">→</div>
+        <div class="trade-box-large" id="wantBox">求</div>
+      </div>
+
+      <div class="popup-field">
+        <label>取引相手</label>
+        <input id="partnerInput" placeholder="相手の名前">
+      </div>
+
+      <div class="popup-field">
+        <label>日付</label>
+        <input id="dateInput" type="date">
+      </div>
+
+      <div class="popup-field">
+        <label>場所</label>
+        <input id="placeInput" placeholder="場所を入力">
+      </div>
+
+      <div class="popup-btn-row">
+        <button class="popup-btn submit" onclick="saveTrade()">登録</button>
+        <button class="popup-btn close" onclick="closeTradePopup()">閉じる</button>
+      </div>
+
+    </div>
+  </div>
+
+      <!-- グッズ選択ポップアップ -->
+      <div class="popup-bg" id="selectGoodsPopup" style="z-index:6000; display:none;">
+        <div class="popup">
+          <div class="popup-title">グッズを選択</div>
+
+          <div id="selectGoodsList" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;"></div>
+
+          <div class="popup-btns">
+            <div class="popup-btn cancel" onclick="closeSelectGoods()">閉じる</div>
+          </div>
+        </div>
+      </div>
+
+  <!-- ====== パート⑤：全JS（完全版） ====== -->
+  <script>
+    /* ============================
+      ページ切り替え（共通）
+    ============================ */
+    function showPage(pageId) {
+      document.getElementById("homePage").style.display = "none";
+      document.getElementById("goodsPage").style.display = "none";
+      document.getElementById("tradePage").style.display = "none";
+
+      document.getElementById(pageId).style.display = "block";
+    }
+
+    /* ============================
+      ホーム（カレンダー）
+    ============================ */
+    const week = ["日","月","火","水","木","金","土"];
+    let current = new Date();
+    let selectedDate = "";
+    let schedules = {};
+
+    function renderCalendar() {
+      const year = current.getFullYear();
+      const month = current.getMonth();
+
+      document.getElementById("calendarHeader").textContent =
+        `${year}年 ${month + 1}月`;
+
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+
+      week.forEach(w => {
+        const div = document.createElement("div");
+        div.textContent = w;
+        div.className = "weekday";
+        grid.appendChild(div);
+      });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const lastDate = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "empty-cell";
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= lastDate; d++) {
+        const div = document.createElement("div");
+
+        const dayLabel = document.createElement("span");
+        dayLabel.textContent = d;
+        dayLabel.style.fontSize = "22px";
+        dayLabel.style.fontWeight = "700";
+        div.appendChild(dayLabel);
+
+        const dateString =
+          `${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+
+        div.onclick = () => openDateMenu(dateString);
+
+        if (schedules[dateString] && schedules[dateString].length > 0) {
+          schedules[dateString].forEach((item, index) => {
+            const eventDiv = document.createElement("div");
+            eventDiv.className = "calendar-event";
+            eventDiv.textContent = item.title;
+            eventDiv.style.top = `${28 + index * 26}px`;
+            div.appendChild(eventDiv);
+          });
+        }
+
+        grid.appendChild(div);
+      }
+    }
+
+    function prevMonth() {
+      current.setMonth(current.getMonth() - 1);
+      renderCalendar();
+    }
+
+    function nextMonth() {
+      current.setMonth(current.getMonth() + 1);
+      renderCalendar();
+    }
+
+    renderCalendar();
+
+    function openDateMenu(dateString) {
+      selectedDate = dateString;
+      document.getElementById("dateMenuDate").textContent =
+        `${dateString} の操作`;
+      document.getElementById("dateMenu").style.display = "flex";
+    }
+
+    function closeAllPopups() {
+      document.getElementById("dateMenu").style.display = "none";
+      document.getElementById("addSchedulePopup").style.display = "none";
+      document.getElementById("scheduleListPopup").style.display = "none";
+    }
+
+    function openAddSchedule() {
+      document.getElementById("dateMenu").style.display = "none";
+      document.getElementById("addSchedulePopup").style.display = "flex";
+    }
+
+    function saveSchedule() {
+      const title = document.getElementById("scheduleTitle").value;
+      const memo = document.getElementById("scheduleMemo").value;
+
+      if (!title) return alert("タイトルを入力してください");
+
+      if (!schedules[selectedDate]) schedules[selectedDate] = [];
+
+      schedules[selectedDate].push({ title, memo });
+
+      document.getElementById("scheduleTitle").value = "";
+      document.getElementById("scheduleMemo").value = "";
+
+      closeAllPopups();
+      renderCalendar();
+    }
+
+    function openScheduleList() {
+      document.getElementById("dateMenu").style.display = "none";
+
+      document.getElementById("scheduleListDate").textContent =
+        `${selectedDate} の予定`;
+
+      const list = schedules[selectedDate] || [];
+      const box = document.getElementById("scheduleListBox");
+      box.innerHTML = "";
+
+      list.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "schedule-item";
+        div.innerHTML = `
+          <div>
+            <div class="schedule-title">${item.title}</div>
+            <div class="schedule-memo">${item.memo}</div>
+          </div>
+          <button onclick="deleteSchedule(${index})">削除</button>
+        `;
+        box.appendChild(div);
+      });
+
+      document.getElementById("scheduleListPopup").style.display = "flex";
+    }
+
+    function deleteSchedule(index) {
+      schedules[selectedDate].splice(index, 1);
+      openScheduleList();
+      renderCalendar();
+    }
+
+    /* ============================
+      グッズ一覧
+    ============================ */
+    let cards = [];
+    let selectedCards = [];
+    let isEditMode = false;
+
+    let filterType = "全";
+    let filterCategory = "全";
+
+    document.getElementById("filterType").onchange = (e) => {
+      filterType = e.target.value;
+      renderCards();
+    };
+
+    document.getElementById("filterCategory").onchange = (e) => {
+      filterCategory = e.target.value;
+      renderCards();
+    };
+
+    function openPopup() {
+      document.getElementById("popupBg").style.display = "flex";
+    }
+
+    function closePopup() {
+      document.getElementById("popupBg").style.display = "none";
+      document.getElementById("fileInput").value = "";
+      document.getElementById("countInput").value = "";
+    }
+
+    function registerCard() {
+      const file = document.getElementById("fileInput").files[0];
+      if (!file) return alert("画像を選択してください");
+
+      const type = document.getElementById("typeSelect").value;
+      const category = document.getElementById("categorySelect").value;
+      const count = document.getElementById("countInput").value;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        cards.push({
+          img: e.target.result,
+          type: type,
+          category: category,
+          count: Number(count)
+        });
+
+        renderCards();
+        closePopup();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderCards() {
+      const cardList = document.getElementById("cardList");
+      cardList.innerHTML = `
+        <div class="card add-card" onclick="openPopup()">＋</div>
+      `;
+
+      cards
+        .filter(card => {
+          const typeOK = (filterType === "全") || (card.type === filterType);
+          const categoryOK = (filterCategory === "全") || (card.category === filterCategory);
+          return typeOK && categoryOK;
+        })
+        .forEach((card, index) => {
+          const div = document.createElement("div");
+          div.className = "card";
+
+          if (selectedCards.includes(index)) {
+            div.classList.add("selected");
+          }
+
+          div.innerHTML = `
+            <img src="${card.img}">
+            <div class="count-label">${card.count}枚</div>
+          `;
+
+          div.onclick = () => {
+            if (isEditMode) toggleSelect(index);
+          };
+
+          cardList.appendChild(div);
+        });
+    }
+
+    function toggleSelect(index) {
+      if (selectedCards.includes(index)) {
+        selectedCards = selectedCards.filter(i => i !== index);
+      } else {
+        selectedCards.push(index);
+      }
+      renderCards();
+    }
+
+    function enterEditMode() {
+      isEditMode = true;
+      selectedCards = [];
+      document.getElementById("edit-normal").style.display = "none";
+      document.getElementById("edit-mode").style.display = "flex";
+      renderCards();
+    }
+
+    function exitEditMode() {
+      isEditMode = false;
+      selectedCards = [];
+      document.getElementById("edit-mode").style.display = "none";
+      document.getElementById("edit-normal").style.display = "flex";
+      renderCards();
+    }
+
+    function deleteSelected() {
+      cards = cards.filter((_, index) => !selectedCards.includes(index));
+      selectedCards = [];
+      renderCards();
+    }
+
+    function createMergedImage() {
+      if (selectedCards.length === 0) return alert("画像を選択してください");
+
+      const selectedImages = selectedCards.map(i => cards[i].img);
+
+      const width = 300;
+      const height = 420;
+
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      canvas.width = width * selectedImages.length;
+      canvas.height = height;
+
+      let loaded = 0;
+      const imgs = [];
+
+      selectedImages.forEach((src, i) => {
+        const img = new Image();
+        img.onload = () => {
+          imgs[i] = img;
+          loaded++;
+          if (loaded === selectedImages.length) {
+            imgs.forEach((img, index) => {
+              const ratio = Math.min(width / img.width, height / img.height);
+              const w = img.width * ratio;
+              const h = img.height * ratio;
+              const x = width * index + (width - w) / 2;
+              const y = (height - h) / 2;
+
+              ctx.drawImage(img, x, y, w, h);
+            });
+
+            const merged = canvas.toDataURL("image/png");
+
+            const link = document.createElement("a");
+            link.href = merged;
+            link.download = "merged.png";
+            link.click();
+          }
+        };
+        img.src = src;
+      });
+    }
+
+    /* ============================
+      交換ページ（画像選択つき）
+    ============================ */
+    document.getElementById("giveBox").addEventListener("click", () => {
+      selectingTarget = "give";
+      openSelectGoods();
+    });
+
+    document.getElementById("wantBox").addEventListener("click", () => {
+      selectingTarget = "want";
+      openSelectGoods();
+    });
+
+    function openTradePopup() {
+      document.getElementById("tradePopup").style.display = "flex";
+    }
+
+    function closeTradePopup() {
+      document.getElementById("tradePopup").style.display = "none";
+    }
+
+    function saveTrade() {
+      const giveImg = document.getElementById("giveBox").dataset.image || "";
+      const wantImg = document.getElementById("wantBox").dataset.image || "";
+      const partner = document.getElementById("partnerInput").value;
+      const date = document.getElementById("dateInput").value;
+      const place = document.getElementById("placeInput").value;
+
+      if (!partner || !date || !place) {
+        alert("未入力の項目があります");
+        return;
+      }
+
+      const tradeList = document.getElementById("tradeList");
+
+      const item = document.createElement("div");
+      item.className = "trade-item";
+
+      item.innerHTML = `
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div style="width:60px; height:60px; background:#ffe3ea; border-radius:8px; overflow:hidden;">
+            ${giveImg ? `<img src="${giveImg}" style="width:100%; height:100%; object-fit:cover;">` : "譲"}
+          </div>
+          <div style="font-size:20px; font-weight:700;">→</div>
+          <div style="width:60px; height:60px; background:#ffe3ea; border-radius:8px; overflow:hidden;">
+            ${wantImg ? `<img src="${wantImg}" style="width:100%; height:100%; object-fit:cover;">` : "求"}
+          </div>
+        </div>
+
+        <div><b>相手：</b> ${partner}</div>
+        <div><b>日付：</b> ${date}</div>
+        <div><b>場所：</b> ${place}</div>
+      `;
+
+      tradeList.appendChild(item);
+
+      closeTradePopup();
+    }
+
+      let selectingTarget = ""; // "give" or "want"
+
+      // 譲を押したらグッズ選択ポップを開く
+      document.getElementById("giveBox").addEventListener("click", () => {
+        selectingTarget = "give";
+      });
+
+      // 求を押したらグッズ選択ポップを開く
+      document.getElementById("wantBox").addEventListener("click", () => {
+        selectingTarget = "want";
+      });
+
+      function openSelectGoods() {
+        const list = document.getElementById("selectGoodsList");
+        list.innerHTML = "";
+
+        let filteredCards = [];
+
+        // 譲を押したとき → 譲だけ
+        if (selectingTarget === "give") {
+          filteredCards = cards.filter(card => card.type === "譲");
+        }
+
+        // 求を押したとき → 求だけ
+        if (selectingTarget === "want") {
+          filteredCards = cards.filter(card => card.type === "求");
+        }
+
+        // カードを並べる
+        filteredCards.forEach((card, index) => {
+          const img = document.createElement("img");
+          img.src = card.img;
+          img.onclick = () => selectGoods(cards.indexOf(card)); 
+          list.appendChild(img);
+        });
+
+        document.getElementById("selectGoodsPopup").style.display = "flex";
+      }
+
+      function closeSelectGoods() {
+        document.getElementById("selectGoodsPopup").style.display = "none";
+      }
+
+      function selectGoods(index) {
+        const img = cards[index].img;
+
+        if (selectingTarget === "give") {
+          document.getElementById("giveBox").innerHTML = `<img src="${img}">`;
+          document.getElementById("giveBox").dataset.image = img;
+        }
+
+        if (selectingTarget === "want") {
+          document.getElementById("wantBox").innerHTML = `<img src="${img}">`;
+          document.getElementById("wantBox").dataset.image = img;
+        }
+
+        closeSelectGoods();
+      }
+
+    </script>
+
+</body>
+</html>
